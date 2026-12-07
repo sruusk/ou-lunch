@@ -45,7 +45,7 @@ export const updateOpeningHours = async (restaurant: Restaurant) => {
   const end = new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000);
 
   const response = await client.responses.parse({
-    model: 'gpt-5-mini',
+    model: 'gpt-6.1-terra',
     input: [
       {
         role: 'system',
