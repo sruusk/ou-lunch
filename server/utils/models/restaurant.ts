@@ -1,8 +1,5 @@
 import { Schema, type Model } from 'mongoose';
 import type { RestaurantDocument } from './types';
-import type { Menu, MenuCategory, MenuItem, NonNormalOpeningHours, Price, Restaurant, RestaurantFilter, RestaurantMeta } from '~~/shared/types/types';
-
-export type { Menu, MenuCategory, MenuItem, NonNormalOpeningHours, Price, Restaurant, RestaurantFilter, RestaurantMeta };
 
 const openingWindowSchema = new Schema({
   hours: { type: Number, required: true },

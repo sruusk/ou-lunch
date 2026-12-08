@@ -9,14 +9,13 @@ const props = defineProps<{
   dates: Date[];
 }>();
 
-const { locale } = useI18n();
 const date = useSelectedDate();
+const menuLang = useMenuLang();
 
 const items = computed(() => {
   return props.dates.map((date) => {
-    const lang = locale.value === 'en' ? 'en' : 'fi';
     return {
-      label: date.toLocaleDateString(lang, {
+      label: date.toLocaleDateString(menuLang.value, {
         weekday: 'short',
         timeZone: HELSINKI_TIMEZONE,
       }),

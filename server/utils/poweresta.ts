@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // noinspection SpellCheckingInspection
 
+import { powerestaMenus } from './feedSchemas';
+
 interface PowerestaRestaurant {
   name: string;
   menu: string;
@@ -36,7 +38,8 @@ const getRestaurant = async (restaurant: PowerestaRestaurant): Promise<Restauran
 
   try {
     const res = await fetch(`https://api.fi.poweresta.com/publicmenu/dates/uniresta/${restaurant.name}/?menu=${restaurant.menu}&dates=${dates.join(',')}`).then(res => res.json());
-    const menu = restaurant.map ? formatMenu(res).map(restaurant.map) : formatMenu(res);
+    const parsed = powerestaMenus.parse(res);
+    const menu = restaurant.map ? formatMenu(parsed).map(restaurant.map) : formatMenu(parsed);
     return { ...restaurant.meta, menu };
   }
   catch (err) {

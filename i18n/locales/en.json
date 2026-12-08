@@ -1,6 +1,5 @@
 {
   "title": "Oulu University Food",
-  "description": "Lunch menus of the University of Oulu",
   "noMenu": "No menu available for selected day",
   "noRestaurants": "No restaurants available",
   "noRestaurantsDescription": "This may be because the restaurants are currently closed, or there is an unknown error in the service.",
@@ -9,9 +8,7 @@
   "notAvailableForLanguage": "No English translation available",
   "pageDescription": "Oulu University lunch menus for various restaurants. Find the best lunch options available today.",
   "footer": {
-    "feedback": "Feedback",
-    "feedbackTelegram": "Give feedback on Telegram",
-    "feedbackGithub": "Give feedback on GitHub"
+    "feedback": "Feedback"
   },
   "aria": {
     "ingredients": "Ingredients",
@@ -23,7 +20,6 @@
     "open": "Open",
     "page": "restaurant's own page",
     "restaurantInfo": "More information about the restaurant",
-    "openingHours": "Opening hours",
     "nonNormalOpeningHours": "Non-normal opening hours"
   },
   "filters": {
@@ -34,7 +30,6 @@
     "milkFree": "Milk free (M)",
     "vegan": "Vegan (VEG)",
     "recommended": "Recommended (*)",
-    "apply": "Apply",
     "method": "Select filter method",
     "highlight": "Highlight",
     "hide": "Hide others",

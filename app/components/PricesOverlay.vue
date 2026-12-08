@@ -23,11 +23,12 @@ const props = defineProps<{
 
 defineEmits(['update:open']);
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const menuLang = useMenuLang();
 
 const prices = computed(() => props.menu.prices?.map((price) => {
   return {
-    title: locale.value === 'en' ? price.title_en : price.title_fi,
+    title: menuLang.value === 'en' ? price.title_en : price.title_fi,
     student: price.student,
     staff: price.staff,
     other: price.other,

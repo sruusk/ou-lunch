@@ -24,7 +24,7 @@ export const getMenus = async (filter: RestaurantFilter = {}): Promise<Restauran
   }
   catch (err) {
     console.error(err);
-    throw new Error('Failed to get menus');
+    throw new Error('Failed to get menus', { cause: err });
   }
 };
 
@@ -39,7 +39,7 @@ export const upsertRestaurant = async (details: RestaurantMeta): Promise<void> =
   }
   catch (err) {
     console.error(JSON.stringify(err, null, 2));
-    throw new Error('Failed to add or update restaurant');
+    throw new Error('Failed to add or update restaurant', { cause: err });
   }
 };
 
@@ -67,7 +67,7 @@ export const updateMenu = async (name: string, date: Date, menu: {
     else {
       console.error(err);
     }
-    throw new Error('Failed to update menu');
+    throw new Error('Failed to update menu', { cause: err });
   }
 };
 
@@ -77,7 +77,7 @@ export const updatePrices = async (name: string, prices: Price[]): Promise<void>
   }
   catch (err) {
     console.error(err);
-    throw new Error('Failed to update prices');
+    throw new Error('Failed to update prices', { cause: err });
   }
 };
 
@@ -87,7 +87,7 @@ export const updateNonNormalOpeningHours = async (name: string, nonNormalOpening
   }
   catch (err) {
     console.error(err);
-    throw new Error('Failed to update non-normal opening hours');
+    throw new Error('Failed to update non-normal opening hours', { cause: err });
   }
 };
 

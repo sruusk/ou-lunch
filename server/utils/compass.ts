@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { getHelsinkiWeekday, toHelsinkiDateKey } from '~~/shared/utils/date';
+import { compassWeekMenu } from './feedSchemas';
 
 interface CompassRestaurant {
   costCenter: string;
@@ -69,7 +70,8 @@ const getRestaurant = async (restaurant: CompassRestaurant): Promise<Restaurant>
 
 const getWeeklyMenu = async (restaurant: CompassRestaurant, date: string, lang: string): Promise<Menu[]> => {
   const res = await fetch(`https://www.compass-group.fi/menuapi/week-menus?costCenter=${restaurant.costCenter}&date=${date}&language=${lang}`).then(res => res.json());
-  const menu = formatMenu(res, lang);
+  const parsed = compassWeekMenu.parse(res);
+  const menu = formatMenu(parsed, lang);
   for (const day of menu) {
     for (const meal of day[lang]) {
       for (const item of meal.items) {

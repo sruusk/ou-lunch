@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { z } from 'zod';
+import { jamixMenus } from './feedSchemas';
+
 const restaurants = [6, 49, 69, 70];
 
 const resolvers: { restaurant: number; id: string; meta: RestaurantMeta }[] = [
@@ -125,13 +128,13 @@ const getMenu = async (restaurant: number): Promise<(RestaurantMeta & {
   }
 };
 
-const getRestaurant = (restaurant: number, lang: string): Promise<any> => {
-  return fetch(`https://fi.jamix.cloud/apps/menuservice/rest/haku/menu/93077/${restaurant}?lang=${lang}`)
-    .then(res => res.json());
+const getRestaurant = async (restaurant: number, lang: string): Promise<z.infer<typeof jamixMenus>> => {
+  const res = await fetch(`https://fi.jamix.cloud/apps/menuservice/rest/haku/menu/93077/${restaurant}?lang=${lang}`);
+  return jamixMenus.parse(await res.json());
 };
 
-const formatMenu = (menu: any): { menuTypeId: string; days: MenuDay[] }[] => {
-  return menu[0].menuTypes.map((type: { menuTypeId: any; menus: any[] }) => {
+const formatMenu = (menu: z.infer<typeof jamixMenus>): { menuTypeId: string; days: MenuDay[] }[] => {
+  return menu[0]!.menuTypes.map((type: { menuTypeId: any; menus: any[] }) => {
     return {
       menuTypeId: type.menuTypeId,
       days: type.menus.map((m: any) => m.days.map((day: any) => {

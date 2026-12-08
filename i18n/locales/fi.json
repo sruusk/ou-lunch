@@ -1,17 +1,14 @@
 {
   "title": "Oulun Yliopiston Lounaat",
-  "description": "Oulun yliopiston lounasravintoloiden ruokalistat",
   "noMenu": "Valitulle päivälle ei ole saatavilla ruokalistaa",
   "noRestaurants": "Ei ravintoloita saatavilla",
   "noRestaurantsDescription": "Tämä voi johtua siitä, että ravintolat eivät ole auki tällä hetkellä, tai palvelussa on tuntematon virhe.",
   "fetchError": "Ruokalistojen lataus epäonnistui",
   "fetchErrorDescription": "Palvelimelta ei saatu dataa. Yritä myöhemmin uudelleen.",
-  "notAvailableForLanguage": "",
+  "notAvailableForLanguage": "Ei englanninkielistä käännöstä",
   "pageDescription": "Oulun yliopiston lounaslistat eri ravintoloille. Löydä parhaat lounasvaihtoehdot tänään.",
   "footer": {
-    "feedback": "Anna palautetta",
-    "feedbackTelegram": "Anna palautetta Telegramissa",
-    "feedbackGithub": "Anna palautetta GitHubissa"
+    "feedback": "Anna palautetta"
   },
   "aria": {
     "ingredients": "Ainesosat",
@@ -23,7 +20,6 @@
     "open": "Avaa",
     "page": "ravintolan omat sivut",
     "restaurantInfo": "Lisätietoja ravintolasta",
-    "openingHours": "Aukioloajat",
     "nonNormalOpeningHours": "Ei-normaalit aukioloajat"
   },
   "filters": {
@@ -34,7 +30,6 @@
     "milkFree": "Maidoton (M)",
     "vegan": "Vegaani (VEG)",
     "recommended": "Suositusten mukainen (*)",
-    "apply": "Tallenna",
     "method": "Valitse suodatustapa",
     "highlight": "Korosta",
     "hide": "Piilota muut",

@@ -91,28 +91,28 @@
 </template>
 
 <script setup lang="ts">
+import type { DropdownMenuItem } from '@nuxt/ui/components/DropdownMenu.vue';
 import { getHelsinkiWeekday, isSameHelsinkiDay } from '~~/shared/utils/date';
 
 const props = defineProps<{
   restaurant: Restaurant;
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const menuLang = useMenuLang();
 
 const date = useSelectedDate();
 
 const showPrices = ref(false);
 
 const menus = computed<MenuCategory[] | undefined>(() => {
-  const lang = locale.value === 'en' ? 'en' : 'fi';
-  // Find the menu for the current date and return it in the correct language
-  return props.restaurant.menu
-    .find(menu => isSameHelsinkiDay(menu.date, date.current.value))
-    ?.[lang]
-    ?.filter(menu => menu.items.length);
+  const day = props.restaurant.menu.find(menu => isSameHelsinkiDay(menu.date, date.current.value));
+  if (!day) return undefined;
+  // Find the category list for the active language and drop empty categories
+  return day[menuLang.value]?.filter(category => category.items.length);
 });
 
-const items = computed(() => {
+const items = computed<DropdownMenuItem[][]>(() => {
   return [
     [{
       label: props.restaurant.provider,

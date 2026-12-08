@@ -35,7 +35,7 @@ export default defineNuxtConfig({
     client: false,
     server: false,
   },
-  compatibilityDate: '2024-04-03',
+  compatibilityDate: '2026-12-09',
   nitro: {
     experimental: {
       tasks: true,
