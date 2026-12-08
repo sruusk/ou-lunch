@@ -61,8 +61,8 @@
     </template>
     <template v-if="menus?.length">
       <div
-        v-for="(menu, index) in menus"
-        :key="index"
+        v-for="menu in menus"
+        :key="menu.name"
         class="first:-mt-2 mt-3"
       >
         <MenuVariant :menu="menu" />
@@ -90,68 +90,61 @@
   </DevOnly>
 </template>
 
-<script lang="ts">
-export default defineNuxtComponent({
-  name: 'RestaurantMenu',
-  props: {
-    restaurant: {
-      type: Object as () => Restaurant,
-      required: true,
-    },
-  },
-  setup() {
-    return {
-      date: useSelectedDate(),
-    };
-  },
-  data() {
-    return {
-      showPrices: false,
-    };
-  },
-  computed: {
-    menus(): MenuCategory[] | undefined {
-      const lang = this.$i18n.locale === 'en' ? 'en' : 'fi';
-      // Find the menu for the current date and return it in the correct language
-      return this.restaurant.menu
-        .find(menu => menu.date.toDateString() === this.date.current.value.toDateString())
-        ?.[lang]
-        ?.filter(menu => menu.items.length);
-    },
-    items() {
-      return [
-        [{
-          label: this.restaurant.provider,
-          icon: 'ion:restaurant-outline',
-          type: 'label',
-        }], [{
-          label: this.$t('restaurant.openPage'),
-          icon: 'material-symbols:arrow-circle-right-outline-rounded',
-          to: this.restaurant.url,
-          target: '_blank',
-        }, {
-          label: this.$t('restaurant.prices'),
-          icon: 'material-symbols:euro',
-          disabled: !this.restaurant.prices,
-          type: 'link',
-          onSelect: () => this.showPrices = !this.showPrices,
-        }],
-      ];
-    },
-    openingHours(): LunchWindow | NonNormalOpeningHours | undefined {
-      if (!this.restaurant.openingHours) return;
-      const today = this.date.current.value.getDay();
-      const nonNormal = this.nonNormalOpeningHours;
-      if (nonNormal) {
-        // console.log(`Non-normal opening hours for ${this.restaurant.name} on ${this.date.toDateString()}: ${nonNormal.open.hours}:${nonNormal.open.minutes} - ${nonNormal.close.hours}:${nonNormal.close.minutes}`);
-        return nonNormal;
-      }
-      return this.restaurant.openingHours.find(oh => oh.day === today);
-    },
-    nonNormalOpeningHours(): NonNormalOpeningHours | undefined {
-      const today = this.date.current.value.getDay();
-      return this.restaurant.nonNormalOpeningHours?.find(oh => (new Date(oh.day)).getDay() === today);
-    },
-  },
+<script setup lang="ts">
+import { getHelsinkiWeekday, isSameHelsinkiDay } from '~~/shared/utils/date';
+
+const props = defineProps<{
+  restaurant: Restaurant;
+}>();
+
+const { t, locale } = useI18n();
+
+const date = useSelectedDate();
+
+const showPrices = ref(false);
+
+const menus = computed<MenuCategory[] | undefined>(() => {
+  const lang = locale.value === 'en' ? 'en' : 'fi';
+  // Find the menu for the current date and return it in the correct language
+  return props.restaurant.menu
+    .find(menu => isSameHelsinkiDay(menu.date, date.current.value))
+    ?.[lang]
+    ?.filter(menu => menu.items.length);
+});
+
+const items = computed(() => {
+  return [
+    [{
+      label: props.restaurant.provider,
+      icon: 'ion:restaurant-outline',
+      type: 'label',
+    }], [{
+      label: t('restaurant.openPage'),
+      icon: 'material-symbols:arrow-circle-right-outline-rounded',
+      to: props.restaurant.url,
+      target: '_blank',
+    }, {
+      label: t('restaurant.prices'),
+      icon: 'material-symbols:euro',
+      disabled: !props.restaurant.prices,
+      type: 'link',
+      onSelect: () => showPrices.value = !showPrices.value,
+    }],
+  ];
+});
+
+const openingHours = computed<LunchWindow | NonNormalOpeningHours | undefined>(() => {
+  if (!props.restaurant.openingHours) return;
+  const today = getHelsinkiWeekday(date.current.value);
+  const nonNormal = nonNormalOpeningHours.value;
+  if (nonNormal) {
+    return nonNormal;
+  }
+  return props.restaurant.openingHours.find(oh => oh.day === today);
+});
+
+const nonNormalOpeningHours = computed<NonNormalOpeningHours | undefined>(() => {
+  const today = getHelsinkiWeekday(date.current.value);
+  return props.restaurant.nonNormalOpeningHours?.find(oh => getHelsinkiWeekday(new Date(oh.day)) === today);
 });
 </script>

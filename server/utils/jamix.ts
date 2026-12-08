@@ -160,28 +160,26 @@ const formatMenu = (menu: any): { menuTypeId: string; days: MenuDay[] }[] => {
   });
 };
 
-const getAllMenus = async (): Promise<(RestaurantMeta & { menuTypeId: string; fin: MenuDay[]; eng?: MenuDay[] })[]> => {
+const getAllMenus = async (): Promise<(RestaurantMeta & { menu: Menu[] })[]> => {
   const menus = (await Promise.all(restaurants.map(getMenu))).flat();
   if (menus.length !== resolvers.length) {
     console.error('Failed to get all jamix menus. Expected', resolvers.length, 'got', menus.length);
   }
-  return menus;
-};
-
-const updateJamixRestaurants = async (): Promise<void> => {
-  const menus = await getAllMenus();
-  for (const m of menus) {
-    await upsertRestaurant(m);
-  }
-  menus.forEach((menu) => {
-    menu.fin.forEach((day) => {
-      const out: { en: MenuCategory[]; fi: MenuCategory[] } = {
-        fi: day.options,
-        en: menu.eng?.find(m => m.date.getTime() === day.date.getTime())?.options || [],
-      };
-      updateMenu(menu.name, day.date, out);
-    });
+  return menus.map((menu) => {
+    return {
+      ...menu,
+      menu: menu.fin.map((day) => {
+        return {
+          date: day.date,
+          fi: day.options,
+          en: menu.eng?.find(m => m.date.getTime() === day.date.getTime())?.options || [],
+        };
+      }),
+    };
   });
 };
 
-export { updateJamixRestaurants };
+export const jamixProvider: MenuProvider = {
+  name: 'Jamix',
+  fetchMenus: getAllMenus,
+};

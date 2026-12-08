@@ -13,6 +13,9 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "start:db": "docker run --rm -p 27017:27017 --name ou-lunch-mongo mongo:latest",
     "start:cloud": "npx @ulixee/cloud start"
   },
@@ -27,8 +30,7 @@
     "@ulixee/hero": "^2.0.0-alpha.34",
     "@vite-pwa/nuxt": "^1.1.0",
     "eslint": "^9.39.1",
-    "moment-timezone": "^0.6.0",
-    "mongodb": "^6.21.0",
+    "mongoose": "^9.13.3",
     "nuxt": "^4.2.2",
     "nuxt-umami": "^3.2.1",
     "openai": "^5.23.2",
@@ -43,6 +45,9 @@
     "@iconify-json/fluent": "^1.2.36",
     "@iconify-json/grommet-icons": "^1.2.4",
     "@iconify-json/ion": "^1.2.6",
-    "@iconify-json/material-symbols": "^1.2.49"
+    "@iconify-json/material-symbols": "^1.2.49",
+    "typescript": "5.9",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^2.2.12"
   }
 }

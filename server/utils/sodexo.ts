@@ -105,7 +105,7 @@ const formatMenu = (menu: any): Menu[] => {
     };
 
     const date = new Date(monday);
-    date.setDate(date.getDate() + dayOffset[day.date]);
+    date.setDate(date.getDate() + (dayOffset[day.date] ?? 0));
 
     return {
       date,
@@ -119,19 +119,7 @@ const getAllRestaurants = async (): Promise<(RestaurantMeta & { menu: Menu[] })[
   return await Promise.all(restaurants.map(getRestaurant));
 };
 
-const updateSodexoRestaurants = async (): Promise<void> => {
-  const rest = await getAllRestaurants();
-  if (rest.length !== restaurants.length) {
-    console.log('Sodexo restaurant count mismatch');
-  }
-  for (const r of rest) {
-    await upsertRestaurant(r);
-  }
-  rest.forEach((r) => {
-    r.menu.forEach((day) => {
-      updateMenu(r.name, day.date, { en: day.en, fi: day.fi });
-    });
-  });
+export const sodexoProvider: MenuProvider = {
+  name: 'Sodexo',
+  fetchMenus: getAllRestaurants,
 };
-
-export { updateSodexoRestaurants };

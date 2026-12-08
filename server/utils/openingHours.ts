@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { zodTextFormat } from 'openai/helpers/zod';
 import type { ISuperElement } from '@ulixee/hero';
 import Hero, { ConnectionToHeroCore } from '@ulixee/hero';
+import { getHelsinkiWeekday } from '~~/shared/utils/date';
 
 const OpeningHours = z.object({
   times: z.array(z.object({
@@ -14,8 +15,19 @@ const OpeningHours = z.object({
   })),
 });
 
-export const updateOpeningHours = async (restaurant: Restaurant) => {
+/**
+ * Detects non-normal opening hours for a restaurant by scraping its webpage
+ * and extracting the lunchtimes with an LLM. Skips restaurants whose scraped
+ * text yields nothing, and never throws for individual restaurants.
+ */
+export const updateOpeningHours = async (restaurant: Restaurant): Promise<void> => {
+  const runtimeConfig = useRuntimeConfig();
+  if (!process.env.OPENAI_API_KEY) {
+    console.warn('OPENAI_API_KEY is not set, skipping opening hours update');
+    return;
+  }
   const client = new OpenAI();
+
   let text = '';
   switch (restaurant.provider) {
     case Provider.juvenes:
@@ -45,7 +57,7 @@ export const updateOpeningHours = async (restaurant: Restaurant) => {
   const end = new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000);
 
   const response = await client.responses.parse({
-    model: 'gpt-6.1-terra',
+    model: runtimeConfig.openaiModel as 'gpt-6.1-terra',
     input: [
       {
         role: 'system',
@@ -55,8 +67,8 @@ export const updateOpeningHours = async (restaurant: Restaurant) => {
           + 'The output date is a ISO 8601 type date string without the time. '
           + 'If the restaurants opening times differ from the lunchtimes, use the lunchtimes.'
           + 'If there are special lunch times for lukio (`Lounas lukiolaisille` etc.), ignore them and use the normal lunch times or opening times instead. '
-          + `\nThe time period is ${now.toISOString().split('T')[0]} to ${end.toISOString().split('T')[0]}.`
-          + `\nThe current day is ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, `
+          + `\\nThe time period is ${now.toISOString().split('T')[0]} to ${end.toISOString().split('T')[0]}.`
+          + `\\nThe current day is ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, `
           + `Week number ${getWeekNumber(now)}.`,
       },
       { role: 'user', content: text },
@@ -66,20 +78,20 @@ export const updateOpeningHours = async (restaurant: Restaurant) => {
     },
   });
 
-  let openingHours = (response.output_parsed as z.infer<typeof OpeningHours> | null)?.times;
-  if (!openingHours) return;
+  const times = (response.output_parsed as z.infer<typeof OpeningHours> | null)?.times;
+  if (!times) return;
 
-  openingHours = openingHours.map((time) => {
-    const day = new Date(time.day).getDay();
+  const openingHours = times.flatMap((time) => {
+    const day = getHelsinkiWeekday(new Date(time.day));
     const current = restaurant.openingHours?.find(o => o.day === day);
-    if (!current) return;
+    if (!current) return [];
     // If the opening hours are the same, don't update
     if (time.open.hours === current.open.hours && time.open.minutes === current.open.minutes
       && time.close.hours === current.close.hours && time.close.minutes === current.close.minutes) {
-      return;
+      return [];
     }
-    else return time;
-  }).filter(o => o !== undefined) as NonNormalOpeningHours[];
+    return [time];
+  }) as NonNormalOpeningHours[];
 
   console.log(`Found ${openingHours.length} non-normal opening hours for ${restaurant.name}`, openingHours);
 
@@ -100,7 +112,6 @@ const scrapeTextContent = async (url: string, selectors: string[]) => {
     await hero.waitForLoad('AllContentLoaded', { timeoutMs: 120000 });
     await hero.waitForPaintingStable();
 
-    // text = await hero.document.querySelector(selector).innerText;
     for (const selector of selectors) {
       const element: ISuperElement = hero.document.querySelector(selector);
       if (element) {
@@ -112,7 +123,8 @@ const scrapeTextContent = async (url: string, selectors: string[]) => {
   catch (err) {
     console.error(`Failed to scrape text content from ${url}`, err);
   }
-
-  await hero.close();
+  finally {
+    await hero.close();
+  }
   return text;
 };

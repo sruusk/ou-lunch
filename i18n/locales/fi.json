@@ -4,6 +4,8 @@
   "noMenu": "Valitulle päivälle ei ole saatavilla ruokalistaa",
   "noRestaurants": "Ei ravintoloita saatavilla",
   "noRestaurantsDescription": "Tämä voi johtua siitä, että ravintolat eivät ole auki tällä hetkellä, tai palvelussa on tuntematon virhe.",
+  "fetchError": "Ruokalistojen lataus epäonnistui",
+  "fetchErrorDescription": "Palvelimelta ei saatu dataa. Yritä myöhemmin uudelleen.",
   "notAvailableForLanguage": "",
   "pageDescription": "Oulun yliopiston lounaslistat eri ravintoloille. Löydä parhaat lounasvaihtoehdot tänään.",
   "footer": {

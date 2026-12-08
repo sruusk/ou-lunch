@@ -6,7 +6,13 @@ export default defineTask({
   async run() {
     console.log('Updating non-normal opening hours');
     const restaurants = await getMenus({});
-    await Promise.all(restaurants.filter(r => r.openingHours?.length).map(updateOpeningHours));
-    return { result: 'Successfully updated non-normal opening hours' };
+    const results = await Promise.allSettled(
+      restaurants.filter(r => r.openingHours?.length).map(updateOpeningHours),
+    );
+    const failed = results.filter(r => r.status === 'rejected');
+    if (failed.length) {
+      console.error(`${failed.length} restaurant(s) failed to update opening hours`, failed.map(r => (r as PromiseRejectedResult).reason));
+    }
+    return { result: `Successfully updated non-normal opening hours (${failed.length} failure(s))` };
   },
 });

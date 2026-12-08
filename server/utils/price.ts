@@ -30,7 +30,10 @@ const getJuvenesPrices = async (url: string): Promise<Price[]> => {
     const matchesEng = resEng.matchAll(r);
     for (const match of matches) {
       if (match.length < 3) continue;
-      const [, name, student, staff, other] = match;
+      const name = match[1]!;
+      const student = match[2]!;
+      const staff = match[3]!;
+      const other = match[4]!;
       if (prices.some(price => price.title_fi === name)) continue; // Skip duplicates
       const next = matchesEng?.next();
       const nameEng = next?.value?.[1];

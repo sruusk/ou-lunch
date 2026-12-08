@@ -1,33 +1,21 @@
 <template>
-  <UApp :locale="locales[locale]">
+  <UApp :locale="uiLocales[locale]">
     <NuxtPwaManifest />
     <NuxtRouteAnnouncer />
     <NuxtPage />
+    <UToaster />
   </UApp>
 </template>
 
-<script lang="ts">
-import * as locales from '@nuxt/ui/locale';
+<script setup lang="ts">
+import * as uiLocales from '@nuxt/ui/locale';
 
-export default defineNuxtComponent({
-  name: 'App',
-  setup() {
-    const { locale } = useI18n();
+const { locale } = useI18n();
 
-    const lang = computed(() => locales[locale.value].code);
-    const dir = computed(() => locales[locale.value].dir);
-
-    useHead({
-      htmlAttrs: {
-        lang,
-        dir,
-      },
-    });
-
-    return {
-      locales,
-      locale,
-    };
+useHead({
+  htmlAttrs: {
+    lang: computed(() => uiLocales[locale.value].code),
+    dir: computed(() => uiLocales[locale.value].dir),
   },
 });
 </script>

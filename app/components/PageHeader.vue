@@ -23,13 +23,6 @@
   </header>
 </template>
 
-<script lang="ts">
-export default {
-  name: 'PageHeader',
-  computed: {
-    isDark(): boolean {
-      return this.$colorMode.value === 'dark';
-    },
-  },
-};
+<script setup lang="ts">
+// No script logic required
 </script>

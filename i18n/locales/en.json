@@ -4,6 +4,8 @@
   "noMenu": "No menu available for selected day",
   "noRestaurants": "No restaurants available",
   "noRestaurantsDescription": "This may be because the restaurants are currently closed, or there is an unknown error in the service.",
+  "fetchError": "Could not load menus",
+  "fetchErrorDescription": "Could not fetch data from the server. Please try again later.",
   "notAvailableForLanguage": "No English translation available",
   "pageDescription": "Oulu University lunch menus for various restaurants. Find the best lunch options available today.",
   "footer": {

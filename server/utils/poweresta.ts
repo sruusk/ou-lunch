@@ -31,7 +31,7 @@ const getRestaurant = async (restaurant: PowerestaRestaurant): Promise<Restauran
   for (let i = 0; i < 7; i++) {
     const date = new Date();
     date.setDate(date.getDate() + i);
-    dates.push(date.toISOString().split('T')[0]);
+    dates.push(date.toISOString().split('T')[0]!);
   }
 
   try {
@@ -85,17 +85,7 @@ const getAllMenus = async (): Promise<(RestaurantMeta & { menu: Menu[] })[]> => 
   return menus.flat();
 };
 
-const updatePowerestaRestaurants = async (): Promise<void> => {
-  const menus = await getAllMenus();
-  for (const m of menus) {
-    await upsertRestaurant(m);
-  }
-  // Update the menu for each restaurant
-  menus.forEach((menu) => {
-    menu.menu.forEach((day) => {
-      updateMenu(menu.name, day.date, { en: day.en, fi: day.fi });
-    });
-  });
+export const powerestaProvider: MenuProvider = {
+  name: 'Poweresta',
+  fetchMenus: getAllMenus,
 };
-
-export { updatePowerestaRestaurants };
