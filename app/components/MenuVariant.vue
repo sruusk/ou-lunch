@@ -1,8 +1,11 @@
 <template>
   <div v-show="menuItems.length">
     <USeparator size="sm">
-      <h3 class="max-w-60 text-balance">
-        {{ menu.name }}
+      <h3>
+        <template v-for="(part, index) in menuNameParts" :key="index">
+          {{ part }}
+          <br v-if="index < menuNameParts.length - 1">
+        </template>
       </h3>
     </USeparator>
     <MenuItem
@@ -50,5 +53,24 @@ const menuItems = computed(() => {
     // highlight (or no filters): show all items
     return true;
   });
+});
+
+const menuNameParts = computed(() => {
+  const parts: string[] = [];
+  const maxLength = 25;
+  let currentPart = '';
+
+  props.menu.name.split(' ').forEach((word) => {
+    if ((currentPart + word).length <= maxLength) {
+      currentPart += (currentPart ? ' ' : '') + word;
+    }
+    else {
+      if (currentPart) parts.push(currentPart);
+      currentPart = word;
+    }
+  });
+
+  if (currentPart) parts.push(currentPart);
+  return parts;
 });
 </script>
