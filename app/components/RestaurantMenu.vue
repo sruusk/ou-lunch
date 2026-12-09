@@ -126,7 +126,7 @@ const items = computed<DropdownMenuItem[][]>(() => {
     }, {
       label: t('restaurant.prices'),
       icon: 'material-symbols:euro',
-      disabled: !props.restaurant.prices,
+      disabled: !props.restaurant.prices?.length,
       type: 'link',
       onSelect: () => showPrices.value = !showPrices.value,
     }],
