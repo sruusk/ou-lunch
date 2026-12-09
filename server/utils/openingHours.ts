@@ -47,7 +47,9 @@ export const updateOpeningHours = async (restaurant: Restaurant): Promise<void> 
       break;
     case Provider.sodexo:
       if (restaurant.campus === CAMPUSES.OULU.LINNANMAA.campus)
-        text = await scrapeTextContent(restaurant.url, ['#block-entityviewcontent-restaurant-recent-text > article > div > div > ul > li']);
+        // The recent-text block holds the opening hours as paragraphs inside
+        // div.field--name-field-recent-text (the old ul/li path no longer matches).
+        text = await scrapeTextContent(restaurant.url, ['#block-entityviewcontent-restaurant-recent-text .field--name-field-recent-text']);
       break;
   }
 
