@@ -1,19 +1,18 @@
-import { ref } from 'vue';
+import { todayInHelsinki } from '~~/shared/utils/date';
 
-const current = ref<Date>(new Date());
-
+/**
+ * The menu date currently selected in the UI. Stored in Nuxt state so it is
+ * created per-request on the server instead of leaking across requests.
+ */
 export const useSelectedDate = () => {
+  const current = useState<Date>('selectedDate', () => todayInHelsinki());
+
   const setSelectedDate = (date: Date) => {
     current.value = date;
   };
 
-  const getSelectedDate = () => {
-    return current.value;
-  };
-
   return {
-    current,
+    current: readonly(current),
     setSelectedDate,
-    getSelectedDate,
   };
 };

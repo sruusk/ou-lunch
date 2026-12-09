@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // noinspection SpellCheckingInspection
 
+import { powerestaMenus } from './feedSchemas';
+
 interface PowerestaRestaurant {
   name: string;
   menu: string;
@@ -31,12 +33,13 @@ const getRestaurant = async (restaurant: PowerestaRestaurant): Promise<Restauran
   for (let i = 0; i < 7; i++) {
     const date = new Date();
     date.setDate(date.getDate() + i);
-    dates.push(date.toISOString().split('T')[0]);
+    dates.push(date.toISOString().split('T')[0]!);
   }
 
   try {
     const res = await fetch(`https://api.fi.poweresta.com/publicmenu/dates/uniresta/${restaurant.name}/?menu=${restaurant.menu}&dates=${dates.join(',')}`).then(res => res.json());
-    const menu = restaurant.map ? formatMenu(res).map(restaurant.map) : formatMenu(res);
+    const parsed = powerestaMenus.parse(res);
+    const menu = restaurant.map ? formatMenu(parsed).map(restaurant.map) : formatMenu(parsed);
     return { ...restaurant.meta, menu };
   }
   catch (err) {
@@ -85,17 +88,7 @@ const getAllMenus = async (): Promise<(RestaurantMeta & { menu: Menu[] })[]> => 
   return menus.flat();
 };
 
-const updatePowerestaRestaurants = async (): Promise<void> => {
-  const menus = await getAllMenus();
-  for (const m of menus) {
-    await upsertRestaurant(m);
-  }
-  // Update the menu for each restaurant
-  menus.forEach((menu) => {
-    menu.menu.forEach((day) => {
-      updateMenu(menu.name, day.date, { en: day.en, fi: day.fi });
-    });
-  });
+export const powerestaProvider: MenuProvider = {
+  name: 'Poweresta',
+  fetchMenus: getAllMenus,
 };
-
-export { updatePowerestaRestaurants };

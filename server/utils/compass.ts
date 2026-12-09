@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { getHelsinkiWeekday, toHelsinkiDateKey } from '~~/shared/utils/date';
+import { compassWeekMenu } from './feedSchemas';
+
 interface CompassRestaurant {
   costCenter: string;
   meta: RestaurantMeta;
@@ -27,14 +30,21 @@ const restaurants: CompassRestaurant[] = [
 
 const getRestaurant = async (restaurant: CompassRestaurant): Promise<Restaurant> => {
   const now = new Date();
-  const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 2).toISOString().split('T')[0];
-  const nextMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (1 + 7 - now.getDay()) % 7 + 1).toISOString().split('T')[0];
+  // Weekdays are computed in the Helsinki timezone so that local evenings don't shift the date
+  const day = getHelsinkiWeekday(now);
+  // Monday of the current week (Sunday = 0, Monday = 1, ...)
+  const thisMonday = new Date(toHelsinkiDateKey(now));
+  thisMonday.setUTCDate(thisMonday.getUTCDate() - ((day + 6) % 7));
+  const nextMonday = new Date(thisMonday);
+  nextMonday.setUTCDate(nextMonday.getUTCDate() + 7);
+  const thisMondayStr = toHelsinkiDateKey(thisMonday);
+  const nextMondayStr = toHelsinkiDateKey(nextMonday);
 
   try {
-    const thisWeekFi = await getWeeklyMenu(restaurant, thisMonday, 'fi');
-    const thisWeekEn = await getWeeklyMenu(restaurant, thisMonday, 'en');
-    const nextWeekFi = await getWeeklyMenu(restaurant, nextMonday, 'fi');
-    const nextWeekEn = await getWeeklyMenu(restaurant, nextMonday, 'en');
+    const thisWeekFi = await getWeeklyMenu(restaurant, thisMondayStr, 'fi');
+    const thisWeekEn = await getWeeklyMenu(restaurant, thisMondayStr, 'en');
+    const nextWeekFi = await getWeeklyMenu(restaurant, nextMondayStr, 'fi');
+    const nextWeekEn = await getWeeklyMenu(restaurant, nextMondayStr, 'en');
 
     return {
       ...restaurant.meta,
@@ -60,7 +70,8 @@ const getRestaurant = async (restaurant: CompassRestaurant): Promise<Restaurant>
 
 const getWeeklyMenu = async (restaurant: CompassRestaurant, date: string, lang: string): Promise<Menu[]> => {
   const res = await fetch(`https://www.compass-group.fi/menuapi/week-menus?costCenter=${restaurant.costCenter}&date=${date}&language=${lang}`).then(res => res.json());
-  const menu = formatMenu(res, lang);
+  const parsed = compassWeekMenu.parse(res);
+  const menu = formatMenu(parsed, lang);
   for (const day of menu) {
     for (const meal of day[lang]) {
       for (const item of meal.items) {
@@ -101,16 +112,7 @@ const getAllRestaurants = async (): Promise<(RestaurantMeta & { menu: Menu[] })[
   return menus.flat();
 };
 
-const updateCompassRestaurants = async (): Promise<void> => {
-  const restaurants = await getAllRestaurants();
-  for (const r of restaurants) {
-    await upsertRestaurant(r);
-  }
-  restaurants.forEach((r) => {
-    r.menu.forEach((day) => {
-      updateMenu(r.name, day.date, { en: day.en, fi: day.fi });
-    });
-  });
+export const compassProvider: MenuProvider = {
+  name: 'Compass',
+  fetchMenus: getAllRestaurants,
 };
-
-export { updateCompassRestaurants };

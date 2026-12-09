@@ -15,49 +15,42 @@
   </UModal>
 </template>
 
-<script lang="ts">
-export default defineNuxtComponent({
-  name: 'PricesOverlay',
-  props: {
-    menu: {
-      type: Object as () => RestaurantMeta,
-      required: true,
-    },
-    open: {
-      type: Boolean,
-      default: false,
-    },
+<script setup lang="ts">
+const props = defineProps<{
+  menu: RestaurantMeta;
+  open?: boolean;
+}>();
+
+defineEmits(['update:open']);
+
+const { t } = useI18n();
+const menuLang = useMenuLang();
+
+const prices = computed(() => props.menu.prices?.map((price) => {
+  return {
+    title: menuLang.value === 'en' ? price.title_en : price.title_fi,
+    student: price.student,
+    staff: price.staff,
+    other: price.other,
+  };
+}));
+
+const columns = computed(() => [
+  {
+    accessorKey: 'title',
+    header: '',
   },
-  emits: ['update:open'],
-  computed: {
-    prices() {
-      return this.menu.prices?.map(price => ({
-        title: this.$i18n.locale === 'en' ? price.title_en : price.title_fi,
-        student: price.student,
-        staff: price.staff,
-        other: price.other,
-      }));
-    },
-    columns() {
-      return [
-        {
-          accessorKey: 'title',
-          header: '',
-        },
-        {
-          accessorKey: 'student',
-          header: this.$t('restaurant.student'),
-        },
-        {
-          accessorKey: 'staff',
-          header: this.$t('restaurant.staff'),
-        },
-        {
-          accessorKey: 'other',
-          header: this.$t('restaurant.other'),
-        },
-      ];
-    },
+  {
+    accessorKey: 'student',
+    header: t('restaurant.student'),
   },
-});
+  {
+    accessorKey: 'staff',
+    header: t('restaurant.staff'),
+  },
+  {
+    accessorKey: 'other',
+    header: t('restaurant.other'),
+  },
+]);
 </script>

@@ -1,6 +1,6 @@
 <template>
   <UPopover overlay>
-    <UChip :show="isFiltered" inset size="md">
+    <UChip :show="hasFilters" inset size="md">
       <UButton
         :aria-label="$t('aria.filterOptions')"
         :ui="{ base: 'rounded-full' }"
@@ -14,7 +14,7 @@
       <div class="p-4 max-w-[90dvw]">
         <div class="mb-4 flex flex-wrap gap-4">
           <div class="flex flex-wrap gap-2 flex-col">
-            <h3 class="text-lg" tabindex="1">
+            <h3 class="text-lg">
               {{ $t('filters.filter') }}
             </h3>
             <UCheckbox
@@ -38,7 +38,7 @@
             </h3>
             <Draggable v-if="order?.length" v-model="order">
               <transition-group name="flip-list" type="transition">
-                <ul
+                <li
                   v-for="r in order"
                   :key="r"
                   class="list-group-item"
@@ -47,7 +47,7 @@
                   @keydown.down.prevent="orderDown(r)"
                 >
                   {{ r }}
-                </ul>
+                </li>
               </transition-group>
             </Draggable>
           </div>
@@ -57,77 +57,33 @@
   </UPopover>
 </template>
 
-<script lang="ts">
-import { VueDraggableNext } from 'vue-draggable-next';
+<script setup lang="ts">
+import { VueDraggableNext as Draggable } from 'vue-draggable-next';
 
-export default defineNuxtComponent({
-  name: 'OptionsMenu',
-  components: {
-    Draggable: VueDraggableNext,
-  },
-  setup() {
-    const cookie = useCookie<FilterConfig>('config', { maxAge: 60 * 60 * 24 * 365 }); // 1 year
-    const orderCookie = useCookie<string[]>('order', { maxAge: 60 * 60 * 24 * 365 }); // 1 year
+const { t } = useI18n();
 
-    const conf = useState<FilterConfig>('config', () => {
-      return cookie.value || {
-        filters: {
-          vegan: false,
-          eggFree: false,
-          milkFree: false,
-          glutenFree: false,
-          lactoseFree: false,
-          recommended: false,
-        },
-        method: 'highlight',
-      };
-    });
+const { config: conf, hasFilters } = useFilterConfig();
+const { order } = useRestaurantOrder();
 
-    const order = useState<string[]>('order');
+const availableMethods = computed(() => [
+  { value: 'highlight', label: t('filters.highlight') },
+  { value: 'hide', label: t('filters.hide') },
+  { value: 'hideLunch', label: t('filters.hideLunch') },
+]);
 
-    return { cookie, conf, orderCookie, order };
-  },
-  computed: {
-    availableMethods() {
-      return [
-        { value: 'highlight', label: this.$t('filters.highlight') },
-        { value: 'hide', label: this.$t('filters.hide') },
-        { value: 'hideLunch', label: this.$t('filters.hideLunch') },
-      ];
-    },
-    isFiltered() {
-      return Object.values(this.conf.filters).some(v => v);
-    },
-  },
-  watch: {
-    conf: {
-      deep: true,
-      handler() {
-        this.cookie = this.conf;
-      },
-    },
-    order: {
-      deep: true,
-      handler() {
-        this.orderCookie = this.order;
-      },
-    },
-  },
-  methods: {
-    orderUp(r: string) {
-      const index = this.order.indexOf(r);
-      if (index > 0) {
-        this.order.splice(index - 1, 0, this.order.splice(index, 1)[0]!);
-      }
-    },
-    orderDown(r: string) {
-      const index = this.order.indexOf(r);
-      if (index < this.order.length - 1) {
-        this.order.splice(index + 1, 0, this.order.splice(index, 1)[0]!);
-      }
-    },
-  },
-});
+function orderUp(r: string) {
+  const index = order.value.indexOf(r);
+  if (index > 0) {
+    order.value.splice(index - 1, 0, order.value.splice(index, 1)[0]!);
+  }
+}
+
+function orderDown(r: string) {
+  const index = order.value.indexOf(r);
+  if (index < order.value.length - 1) {
+    order.value.splice(index + 1, 0, order.value.splice(index, 1)[0]!);
+  }
+}
 </script>
 
 <style scoped>
@@ -144,9 +100,5 @@ export default defineNuxtComponent({
 
 .list-group-item {
   cursor: move;
-}
-
-.list-group-item i {
-  cursor: pointer;
 }
 </style>

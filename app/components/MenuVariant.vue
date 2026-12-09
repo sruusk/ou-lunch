@@ -9,8 +9,8 @@
       </h3>
     </USeparator>
     <MenuItem
-      v-for="(item, itemIndex) in menuItems"
-      :key="itemIndex"
+      v-for="item in menuItems"
+      :key="item.item.name"
       :is-filtered="item.isFiltered"
       :item="item.item"
       :show-filter="hasFilters && !filterHide"
@@ -18,95 +18,59 @@
   </div>
 </template>
 
-<script lang="ts">
-export default defineNuxtComponent({
-  name: 'MenuVariant',
-  props: {
-    menu: {
-      type: Object as () => MenuCategory,
-      required: true,
-    },
-  },
-  setup() {
-    const filters = useState<FilterConfig>('config');
-    return { filters };
-  },
-  computed: {
-    menuItems(): { item: MenuItem; isFiltered: boolean }[] {
-      return this.menu.items.map((item) => {
-        return {
-          item,
-          isFiltered: this.isFiltered(item.diets),
-        };
-      }).filter((i) => {
-        // hideLunch: show all items if ALL match, show none if ANY doesn't match
-        if (this.filterHideLunch && this.hasFilters) {
-          return this.allItemsMatch;
-        }
-        // hide: show only matching items
-        if (this.filterHide && this.hasFilters) {
-          return i.isFiltered;
-        }
-        // highlight (or no filters): show all items
-        return true;
-      });
-    },
-    hasFilters() {
-      return Object.values(this.filters.filters).some(v => v);
-    },
-    filterHide() {
-      return this.filters.method === 'hide';
-    },
-    filterHideLunch() {
-      return this.filters.method === 'hideLunch';
-    },
-    allItemsMatch() {
-      if (!this.hasFilters) return true;
-      return this.menu.items.every(item => this.isFiltered(item.diets));
-    },
-    /// Returns the menu name split into appropriate length parts
-    menuNameParts(): string[] {
-      const parts: string[] = [];
-      const maxLength = 25;
-      let currentPart = '';
+<script setup lang="ts">
+import { itemMatchesDiets } from '~~/shared/utils/diets';
 
-      this.menu.name.split(' ').forEach((word) => {
-        if ((currentPart + word).length <= maxLength) {
-          currentPart += (currentPart ? ' ' : '') + word;
-        }
-        else {
-          if (currentPart) parts.push(currentPart);
-          currentPart = word;
-        }
-      });
+const props = defineProps<{
+  menu: MenuCategory;
+}>();
 
+const { config, hasFilters, method } = useFilterConfig();
+
+const filterHide = computed(() => method.value === 'hide');
+const filterHideLunch = computed(() => method.value === 'hideLunch');
+
+const allItemsMatch = computed(() => {
+  if (!hasFilters.value) return true;
+  return props.menu.items.every(item => itemMatchesDiets(item.diets, config.value.filters));
+});
+
+const menuItems = computed(() => {
+  return props.menu.items.map((item) => {
+    return {
+      item,
+      isFiltered: itemMatchesDiets(item.diets, config.value.filters),
+    };
+  }).filter((i) => {
+    // hideLunch: show all items if ALL match, show none if ANY doesn't match
+    if (filterHideLunch.value && hasFilters.value) {
+      return allItemsMatch.value;
+    }
+    // hide: show only matching items
+    if (filterHide.value && hasFilters.value) {
+      return i.isFiltered;
+    }
+    // highlight (or no filters): show all items
+    return true;
+  });
+});
+
+const menuNameParts = computed(() => {
+  const parts: string[] = [];
+  const maxLength = 25;
+  let currentPart = '';
+
+  props.menu.name.split(' ').forEach((word) => {
+    if ((currentPart + word).length <= maxLength) {
+      currentPart += (currentPart ? ' ' : '') + word;
+    }
+    else {
       if (currentPart) parts.push(currentPart);
-      return parts;
-    },
-  },
-  methods: {
-    isFiltered(diets: string | undefined): boolean {
-      const d = diets?.split(', ').map(i => i.trim());
-      if (!d?.length) return false;
+      currentPart = word;
+    }
+  });
 
-      // Should return true if all enabled filters are present in the diets
-      const f: [RegExp, boolean][] = [
-        [/(^G$)|(Gluten free)/i, this.filters.filters.glutenFree],
-        [/(^L$)|(Lactose free)|(Low lactose)/i, this.filters.filters.lactoseFree],
-        [/(^VEG$)|(Vegan)/i, this.filters.filters.vegan],
-        [/(^M$)|(Milk free)/i, this.filters.filters.milkFree],
-        [/^Mu$/i, this.filters.filters.eggFree],
-        [/\*/i, this.filters.filters.recommended],
-      ];
-
-      return f.every(([r, v]) => {
-        if (!v) return true;
-        return d.some(i => r.test(i));
-      });
-    },
-  },
+  if (currentPart) parts.push(currentPart);
+  return parts;
 });
 </script>
-
-<style scoped>
-</style>

@@ -2,49 +2,34 @@
   <UTabs v-model="selected" :content="false" :items="items" />
 </template>
 
-<script lang="ts">
-export default defineNuxtComponent({
-  name: 'DateSelect',
-  props: {
-    dates: {
-      type: Array as () => Date[],
-      required: true,
-    },
-  },
-  setup() {
-    const date = useSelectedDate();
+<script setup lang="ts">
+import { HELSINKI_TIMEZONE } from '~~/shared/utils/date';
+
+const props = defineProps<{
+  dates: Date[];
+}>();
+
+const date = useSelectedDate();
+const menuLang = useMenuLang();
+
+const items = computed(() => {
+  return props.dates.map((date) => {
     return {
-      date,
-    };
-  },
-  computed: {
-    items() {
-      return this.dates.map(date => ({
-        label: this.formatDate(date),
-        value: date.toDateString(),
-      }));
-    },
-    selected: {
-      get() {
-        return this.date.current.value.toDateString();
-      },
-      set(date: string) {
-        this.date.setSelectedDate(new Date(date));
-      },
-    },
-  },
-  methods: {
-    formatDate(date: Date) {
-      const lang = this.$i18n.locale === 'en' ? 'en' : 'fi';
-      return date.toLocaleDateString(lang, {
+      label: date.toLocaleDateString(menuLang.value, {
         weekday: 'short',
-        timeZone: 'Europe/Helsinki',
-      });
-    },
+        timeZone: HELSINKI_TIMEZONE,
+      }),
+      value: date.toISOString(),
+    };
+  });
+});
+
+const selected = computed({
+  get() {
+    return date.current.value.toISOString();
+  },
+  set(value: string) {
+    date.setSelectedDate(new Date(value));
   },
 });
 </script>
-
-<style scoped>
-
-</style>

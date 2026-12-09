@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { z } from 'zod';
+import { sodexoWeeklyMenu } from './feedSchemas';
 
 interface SodexoRestaurant {
   map?: (menus: Menu[]) => Menu[];
@@ -56,61 +57,61 @@ const getRestaurant = async (restaurant: SodexoRestaurant): Promise<RestaurantMe
   }
   catch (err) {
     console.error('Error getting menu for', restaurant.meta.name, err);
-    throw new Error('Failed to get restaurant menu');
+    throw new Error('Failed to get restaurant menu', { cause: err });
   }
 };
 
-const getRestaurantMenu = async (restaurantId: string): Promise<any> => {
+const getRestaurantMenu = async (restaurantId: string): Promise<z.infer<typeof sodexoWeeklyMenu>> => {
   const response = await fetch(`https://www.sodexo.fi/ruokalistat/output/weekly_json/${restaurantId}`);
-  return response.json();
+  return sodexoWeeklyMenu.parse(await response.json());
 };
 
-const formatMenu = (menu: any): Menu[] => {
-  let monday = menu.timeperiod.split(' - ')[0].split('.');
-  monday.pop();
-  monday.push(new Date().getFullYear().toString());
-  monday.reverse();
-  monday = new Date(Date.UTC(parseInt(monday[0]), parseInt(monday[1]) - 1, parseInt(monday[2])));
+const formatMenu = (menu: z.infer<typeof sodexoWeeklyMenu>): Menu[] => {
+  const mondayParts = menu.timeperiod.split(' - ')[0]!.split('.');
+  mondayParts.pop();
+  mondayParts.push(new Date().getFullYear().toString());
+  mondayParts.reverse();
+  const monday = new Date(Date.UTC(parseInt(mondayParts[0]!), parseInt(mondayParts[1]!) - 1, parseInt(mondayParts[2]!)));
 
-  return menu.mealdates.map((day: any) => {
-    const [en, fi] = ['en', 'fi'].map((lang) => {
-      return Object.values(day.courses).map((course: any) => {
-        return {
-          name: course.category,
-          items: [
-            {
-              name: course[`title_${lang}`],
-              diets: course.dietcodes,
-              ingredients: Object.values(course.recipes)
-                .map((recipe: any) => {
-                  if (recipe.ingredients) return `${recipe.name} (${recipe.ingredients})\n`;
-                })
-                .filter((i: any) => i)
-                .join('')
-                .trim(),
-            },
-          ],
-        };
-      });
+  const dayOffset: { [key: string]: number } = {
+    Maanantai: 0,
+    Tiistai: 1,
+    Keskiviikko: 2,
+    Torstai: 3,
+    Perjantai: 4,
+    Lauantai: 5,
+    Sunnuntai: 6,
+  };
+
+  return menu.mealdates.map((day) => {
+    const langCategories = (lang: 'en' | 'fi'): MenuCategory[] => Object.values(day.courses).map((course) => {
+      return {
+        name: course.category,
+        items: [
+          {
+            name: course[`title_${lang}`],
+            diets: course.dietcodes,
+            ingredients: Object.values(course.recipes)
+              .map((recipe) => {
+                if (!recipe.ingredients) return undefined;
+                const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients.join(', ') : recipe.ingredients;
+                return `${recipe.name} (${ingredients})\n`;
+              })
+              .filter((i): i is string => !!i)
+              .join('')
+              .trim(),
+          },
+        ],
+      };
     });
 
-    const dayOffset: { [key: string]: number } = {
-      Maanantai: 0,
-      Tiistai: 1,
-      Keskiviikko: 2,
-      Torstai: 3,
-      Perjantai: 4,
-      Lauantai: 5,
-      Sunnuntai: 6,
-    };
-
     const date = new Date(monday);
-    date.setDate(date.getDate() + dayOffset[day.date]);
+    date.setDate(date.getDate() + (dayOffset[day.date] ?? 0));
 
     return {
       date,
-      en,
-      fi,
+      en: langCategories('en'),
+      fi: langCategories('fi'),
     };
   });
 };
@@ -119,19 +120,7 @@ const getAllRestaurants = async (): Promise<(RestaurantMeta & { menu: Menu[] })[
   return await Promise.all(restaurants.map(getRestaurant));
 };
 
-const updateSodexoRestaurants = async (): Promise<void> => {
-  const rest = await getAllRestaurants();
-  if (rest.length !== restaurants.length) {
-    console.log('Sodexo restaurant count mismatch');
-  }
-  for (const r of rest) {
-    await upsertRestaurant(r);
-  }
-  rest.forEach((r) => {
-    r.menu.forEach((day) => {
-      updateMenu(r.name, day.date, { en: day.en, fi: day.fi });
-    });
-  });
+export const sodexoProvider: MenuProvider = {
+  name: 'Sodexo',
+  fetchMenus: getAllRestaurants,
 };
-
-export { updateSodexoRestaurants };

@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { z } from 'zod';
+import { jamixMenus } from './feedSchemas';
+
 const restaurants = [6, 49, 69, 70];
 
 const resolvers: { restaurant: number; id: string; meta: RestaurantMeta }[] = [
@@ -29,12 +32,12 @@ const resolvers: { restaurant: number; id: string; meta: RestaurantMeta }[] = [
         ...[1, 2, 3, 4].map(day => ({
           day,
           open: { hours: 10, minutes: 0 },
-          close: { hours: 17, minutes: 30 },
+          close: { hours: 16, minutes: 30 },
         })),
         {
           day: 5,
           open: { hours: 10, minutes: 0 },
-          close: { hours: 15, minutes: 30 },
+          close: { hours: 14, minutes: 30 },
         },
       ],
     },
@@ -125,13 +128,13 @@ const getMenu = async (restaurant: number): Promise<(RestaurantMeta & {
   }
 };
 
-const getRestaurant = (restaurant: number, lang: string): Promise<any> => {
-  return fetch(`https://fi.jamix.cloud/apps/menuservice/rest/haku/menu/93077/${restaurant}?lang=${lang}`)
-    .then(res => res.json());
+const getRestaurant = async (restaurant: number, lang: string): Promise<z.infer<typeof jamixMenus>> => {
+  const res = await fetch(`https://fi.jamix.cloud/apps/menuservice/rest/haku/menu/93077/${restaurant}?lang=${lang}`);
+  return jamixMenus.parse(await res.json());
 };
 
-const formatMenu = (menu: any): { menuTypeId: string; days: MenuDay[] }[] => {
-  return menu[0].menuTypes.map((type: { menuTypeId: any; menus: any[] }) => {
+const formatMenu = (menu: z.infer<typeof jamixMenus>): { menuTypeId: string; days: MenuDay[] }[] => {
+  return menu[0]!.menuTypes.map((type: { menuTypeId: any; menus: any[] }) => {
     return {
       menuTypeId: type.menuTypeId,
       days: type.menus.map((m: any) => m.days.map((day: any) => {
@@ -160,28 +163,26 @@ const formatMenu = (menu: any): { menuTypeId: string; days: MenuDay[] }[] => {
   });
 };
 
-const getAllMenus = async (): Promise<(RestaurantMeta & { menuTypeId: string; fin: MenuDay[]; eng?: MenuDay[] })[]> => {
+const getAllMenus = async (): Promise<(RestaurantMeta & { menu: Menu[] })[]> => {
   const menus = (await Promise.all(restaurants.map(getMenu))).flat();
   if (menus.length !== resolvers.length) {
     console.error('Failed to get all jamix menus. Expected', resolvers.length, 'got', menus.length);
   }
-  return menus;
-};
-
-const updateJamixRestaurants = async (): Promise<void> => {
-  const menus = await getAllMenus();
-  for (const m of menus) {
-    await upsertRestaurant(m);
-  }
-  menus.forEach((menu) => {
-    menu.fin.forEach((day) => {
-      const out: { en: MenuCategory[]; fi: MenuCategory[] } = {
-        fi: day.options,
-        en: menu.eng?.find(m => m.date.getTime() === day.date.getTime())?.options || [],
-      };
-      updateMenu(menu.name, day.date, out);
-    });
+  return menus.map((menu) => {
+    return {
+      ...menu,
+      menu: menu.fin.map((day) => {
+        return {
+          date: day.date,
+          fi: day.options,
+          en: menu.eng?.find(m => m.date.getTime() === day.date.getTime())?.options || [],
+        };
+      }),
+    };
   });
 };
 
-export { updateJamixRestaurants };
+export const jamixProvider: MenuProvider = {
+  name: 'Jamix',
+  fetchMenus: getAllMenus,
+};
