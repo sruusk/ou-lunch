@@ -241,6 +241,8 @@ export default defineNuxtConfig({
     },
   },
   umami: {
+    id: 'e64eac9b-39ff-4e8c-a6f5-f2fcc63baf58',
+    host: 'https://umami.anttila.io',
     autoTrack: true,
     ignoreLocalhost: true,
     excludeQueryParams: true,

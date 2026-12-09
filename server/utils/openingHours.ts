@@ -72,8 +72,8 @@ export const updateOpeningHours = async (restaurant: Restaurant): Promise<void> 
           + 'The output date is a ISO 8601 type date string without the time. '
           + 'If the restaurants opening times differ from the lunchtimes, use the lunchtimes.'
           + 'If there are special lunch times for lukio (`Lounas lukiolaisille` etc.), ignore them and use the normal lunch times or opening times instead. '
-          + `\\nThe time period is ${now.toISOString().split('T')[0]} to ${end.toISOString().split('T')[0]}.`
-          + `\\nThe current day is ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, `
+          + `\nThe time period is ${now.toISOString().split('T')[0]} to ${end.toISOString().split('T')[0]}.`
+          + `\nThe current day is ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, `
           + `Week number ${getWeekNumber(now)}.`,
       },
       { role: 'user', content: text },

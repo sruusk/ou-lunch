@@ -29,9 +29,7 @@
       />
       <template #content>
         <div class="p-2 w-96 max-w-[90vw]">
-          <p class="text-cool-800 dark:text-cool-300 text-sm whitespace-pre-line">
-            {{ item.ingredients }}
-          </p>
+          <p class="text-cool-800 dark:text-cool-300 text-sm whitespace-pre-line" v-html="item.ingredients" />
         </div>
       </template>
     </UPopover>
@@ -45,7 +43,7 @@ const props = defineProps<{
   showFilter?: boolean;
 }>();
 
-// Rendered as plain text (no v-html) to avoid injecting third-party content
+// The source menus use HTML (bold/highlight) in the ingredients text, so it is rendered with v-html
 const showIngredients = computed(() => {
   return !!props.item.ingredients
     && props.item.ingredients.length > 10

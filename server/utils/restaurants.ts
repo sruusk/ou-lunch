@@ -53,7 +53,10 @@ export const updateMenu = async (name: string, date: Date, menu: {
     const restaurant = await collection.findOne({ name, 'menu.date': date });
     if (restaurant) {
       const index = restaurant.menu.findIndex(m => m.date.getTime() === date.getTime());
-      await collection.updateOne({ name, [`menu.${index}.date`]: date }, { $set: { [`menu.${index}`]: { date, ...menu } } });
+      const result = await collection.updateOne({ name, [`menu.${index}.date`]: date }, { $set: { [`menu.${index}`]: { date, ...menu } } });
+      if (result.matchedCount === 0) {
+        console.warn(`Menu update for ${name} on ${date.toISOString()} matched no document; the menu array may have changed between read and write`);
+      }
     }
     else {
       await collection.updateOne({ name }, { $push: { menu: { date, ...menu } } });
