@@ -33,7 +33,7 @@
     "mongoose": "^9.13.3",
     "nuxt": "^4.7.1",
     "nuxt-umami": "^3.2.1",
-    "openai": "^5.23.2",
+    "openai": "^6.20.0",
     "unhead": "^3.5.5",
     "vite": "^8.4.2",
     "vue-draggable-next": "^2.3.0",
