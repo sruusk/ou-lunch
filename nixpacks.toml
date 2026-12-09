@@ -3,7 +3,7 @@ buildImage = 'ghcr.io/railwayapp/nixpacks:latest'
 [phases.setup]
 nixPkgs = ["nodejs_26"]
 # node v26.5.0
-nixpkgsArchive = '4b4a9b71fe2496694e2bf1be63fd0a9e99f27d 8c'
+nixpkgsArchive = '4b4a9b71fe2496694e2bf1be63fd0a9e99f27d8c'
 
 [phases.install]
 dependsOn = ["setup"]
