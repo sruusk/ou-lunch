@@ -77,4 +77,18 @@ describe('getWeekNumber', () => {
     // Mid-week check: 2026-12-09 is week 50
     expect(getWeekNumber(new Date(2026, 11, 9))).toBe(50);
   });
+
+  it('handles the year boundary correctly (Finnish/ISO week numbering)', () => {
+    // 2027-01-01 is a Friday; it belongs to ISO week 53 of 2026
+    expect(getWeekNumber(new Date(2027, 0, 1))).toBe(53);
+    // 2027-01-04 is the Monday of ISO week 1 of 2027
+    expect(getWeekNumber(new Date(2027, 0, 4))).toBe(1);
+    // 2027-01-10 is still week 1; 2027-01-11 (Monday) starts week 2
+    expect(getWeekNumber(new Date(2027, 0, 10))).toBe(1);
+    expect(getWeekNumber(new Date(2027, 0, 11))).toBe(2);
+    // 2024-12-30 (Monday) is ISO week 1 of 2025 (first Thursday is 2025-01-02)
+    expect(getWeekNumber(new Date(2024, 11, 30))).toBe(1);
+    // 2023-01-01 (Sunday) belongs to ISO week 52 of 2022
+    expect(getWeekNumber(new Date(2023, 0, 1))).toBe(52);
+  });
 });

@@ -32,12 +32,12 @@ const resolvers: { restaurant: number; id: string; meta: RestaurantMeta }[] = [
         ...[1, 2, 3, 4].map(day => ({
           day,
           open: { hours: 10, minutes: 0 },
-          close: { hours: 17, minutes: 30 },
+          close: { hours: 16, minutes: 30 },
         })),
         {
           day: 5,
           open: { hours: 10, minutes: 0 },
-          close: { hours: 15, minutes: 30 },
+          close: { hours: 14, minutes: 30 },
         },
       ],
     },
