@@ -43,7 +43,7 @@ export const updateOpeningHours = async (restaurant: Restaurant): Promise<void> 
         // The footer lists several H2O restaurants with identical markup;
         // pick the block whose heading matches this restaurant instead of a
         // positional selector, which would break if the order changes.
-        text = await scrapeFooterBlock(restaurant.url, '#wrapper-footer', restaurant.name);
+        text = await scrapeTextContent(restaurant.url, ['#wrapper-footer>.container>div>div:nth-child(3)']);
       break;
     case Provider.sodexo:
       if (restaurant.campus === CAMPUSES.OULU.LINNANMAA.campus)
@@ -101,48 +101,6 @@ export const updateOpeningHours = async (restaurant: Restaurant): Promise<void> 
   console.log(`Found ${openingHours.length} non-normal opening hours for ${restaurant.name}`, openingHours);
 
   await updateNonNormalOpeningHours(restaurant.name, openingHours);
-};
-
-const scrapeFooterBlock = async (url: string, containerSelector: string, name: string) => {
-  const config = useRuntimeConfig();
-  const hero = new Hero({
-    connectionToCore: ConnectionToHeroCore.remote(config.heroCoreUrl),
-    blockedResourceTypes: ['BlockImages', 'BlockMedia', 'BlockFonts'],
-  });
-
-  await hero.goto(url);
-
-  let text = '';
-  try {
-    await hero.waitForLoad('AllContentLoaded', { timeoutMs: 120000 });
-    await hero.waitForPaintingStable();
-
-    const container: ISuperElement = hero.document.querySelector(containerSelector);
-    if (!container) return '';
-
-    // The footer lists several restaurants with identical markup nested a few
-    // levels deep. Collect every descendant whose text contains the name and
-    // keep the tightest (shortest) match, so we return the restaurant's own
-    // block rather than a shared ancestor that contains all of them.
-    const all = hero.document.querySelectorAll(`${containerSelector} *`);
-    const length = await all.length;
-    let best = '';
-    for (let i = 0; i < length; i++) {
-      const element = await all.item(i) as ISuperElement;
-      const elementText = await element.innerText;
-      if (elementText?.includes(name) && (!best || elementText.length < best.length)) {
-        best = elementText;
-      }
-    }
-    text = best;
-  }
-  catch (err) {
-    console.error(`Failed to scrape footer block from ${url}`, err);
-  }
-  finally {
-    await hero.close();
-  }
-  return text;
 };
 
 const scrapeTextContent = async (url: string, selectors: string[]) => {
