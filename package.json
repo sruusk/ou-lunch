@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "start:db": "docker run --rm -p 27017:27017 --name ou-lunch-mongo mongo:latest",
-    "start:cloud": "npx @ulixee/cloud start"
+    "start:cloud": "set \"PATH=%localappdata%\\nvm\\v24.11.0;%PATH%\" && npx @ulixee/cloud start"
   },
   "keywords": [],
   "license": "MIT",

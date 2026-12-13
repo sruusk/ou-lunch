@@ -8,24 +8,24 @@ interface CompassRestaurant {
 }
 
 const restaurants: CompassRestaurant[] = [
-  {
-    costCenter: '0812',
-    meta: {
-      name: 'Reaktori',
-      url: 'https://www.compass-group.fi/ravintolat-ja-ruokalistat/foodco/kaupungit/tampere/reaktori/',
-      provider: Provider.foodandco,
-      ...CAMPUSES.TAMPERE.HERVANTA,
-    },
-  },
-  {
-    costCenter: '0351',
-    meta: {
-      name: 'Silvia',
-      url: 'https://www.compass-group.fi/ravintolat-ja-ruokalistat/foodco/kaupungit/pori/silvia/',
-      provider: Provider.foodandco,
-      ...CAMPUSES.PORI.SAMK,
-    },
-  },
+  // {
+  //   costCenter: '0812',
+  //   meta: {
+  //     name: 'Reaktori',
+  //     url: 'https://www.compass-group.fi/ravintolat-ja-ruokalistat/foodco/kaupungit/tampere/reaktori/',
+  //     provider: Provider.foodandco,
+  //     ...CAMPUSES.TAMPERE.HERVANTA,
+  //   },
+  // },
+  // {
+  //   costCenter: '0351',
+  //   meta: {
+  //     name: 'Silvia',
+  //     url: 'https://www.compass-group.fi/ravintolat-ja-ruokalistat/foodco/kaupungit/pori/silvia/',
+  //     provider: Provider.foodandco,
+  //     ...CAMPUSES.PORI.SAMK,
+  //   },
+  // },
 ];
 
 const getRestaurant = async (restaurant: CompassRestaurant): Promise<Restaurant> => {

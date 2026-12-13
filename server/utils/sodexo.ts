@@ -8,15 +8,15 @@ interface SodexoRestaurant {
 }
 
 const restaurants: SodexoRestaurant[] = [
-  {
-    id: '111',
-    meta: {
-      name: 'Hertsi',
-      url: 'https://www.sodexo.fi/ravintolat/ravintola-hertsi',
-      provider: Provider.sodexo,
-      ...CAMPUSES.TAMPERE.HERVANTA,
-    },
-  },
+  // {
+  //   id: '111',
+  //   meta: {
+  //     name: 'Hertsi',
+  //     url: 'https://www.sodexo.fi/ravintolat/ravintola-hertsi',
+  //     provider: Provider.sodexo,
+  //     ...CAMPUSES.TAMPERE.HERVANTA,
+  //   },
+  // },
   {
     id: '3305493',
     meta: {

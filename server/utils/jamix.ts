@@ -72,26 +72,26 @@ const resolvers: { restaurant: number; id: string; meta: RestaurantMeta }[] = [
       })),
     },
   },
-  {
-    restaurant: 6,
-    id: '112',
-    meta: {
-      name: 'Konehuone',
-      url: 'https://juvenes.fi/konehuone/',
-      provider: Provider.juvenes,
-      ...CAMPUSES.TAMPERE.HERVANTA,
-    },
-  },
-  {
-    restaurant: 6,
-    id: '56',
-    meta: {
-      name: 'Newton',
-      url: 'https://juvenes.fi/newton/',
-      provider: Provider.juvenes,
-      ...CAMPUSES.TAMPERE.HERVANTA,
-    },
-  },
+  // {
+  //   restaurant: 6,
+  //   id: '112',
+  //   meta: {
+  //     name: 'Konehuone',
+  //     url: 'https://juvenes.fi/konehuone/',
+  //     provider: Provider.juvenes,
+  //     ...CAMPUSES.TAMPERE.HERVANTA,
+  //   },
+  // },
+  // {
+  //   restaurant: 6,
+  //   id: '56',
+  //   meta: {
+  //     name: 'Newton',
+  //     url: 'https://juvenes.fi/newton/',
+  //     provider: Provider.juvenes,
+  //     ...CAMPUSES.TAMPERE.HERVANTA,
+  //   },
+  // },
 ];
 
 interface MenuDay {
