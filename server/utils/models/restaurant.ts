@@ -1,4 +1,5 @@
 import { Schema, type Model } from 'mongoose';
+import { Provider } from '~~/shared/types/types';
 import type { RestaurantDocument } from './types';
 
 const openingWindowSchema = new Schema({

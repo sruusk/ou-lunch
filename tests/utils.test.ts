@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { itemMatchesDiets } from '~~/shared/utils/diets';
 import { getHelsinkiWeekday, isSameHelsinkiDay, toHelsinkiDateKey, todayInHelsinki } from '~~/shared/utils/date';
 import { getWeekNumber } from '~~/server/utils/helpers';
+import { getDbConnectionOptions } from '~~/server/utils/mongodb';
 
 describe('itemMatchesDiets', () => {
   it('matches when no filters are enabled', () => {
@@ -90,5 +91,26 @@ describe('getWeekNumber', () => {
     expect(getWeekNumber(new Date(2024, 11, 30))).toBe(1);
     // 2023-01-01 (Sunday) belongs to ISO week 52 of 2022
     expect(getWeekNumber(new Date(2023, 0, 1))).toBe(52);
+  });
+});
+
+describe('getDbConnectionOptions', () => {
+  it('sets dbName when the URL has no database path', () => {
+    expect(getDbConnectionOptions('mongodb://127.0.0.1:27017', 'ou-lunch')).toEqual({ dbName: 'ou-lunch' });
+    expect(getDbConnectionOptions('mongodb://127.0.0.1:27017/', 'ou-lunch')).toEqual({ dbName: 'ou-lunch' });
+    expect(getDbConnectionOptions('mongodb://root:secret@host:27017/?directConnection=true', 'ou-lunch')).toEqual({ dbName: 'ou-lunch' });
+    expect(getDbConnectionOptions('mongodb+srv://user:pass@cluster.mongodb.net/?retryWrites=true', 'ou-lunch')).toEqual({ dbName: 'ou-lunch' });
+    expect(getDbConnectionOptions('mongodb://host1:27017,host2:27017/?replicaSet=rs0', 'ou-lunch')).toEqual({ dbName: 'ou-lunch' });
+  });
+
+  it('omits dbName when the URL already includes a database path', () => {
+    expect(getDbConnectionOptions('mongodb://127.0.0.1:27017/custom-db', 'ou-lunch')).toEqual({});
+    expect(getDbConnectionOptions('mongodb://root:secret@host:27017/custom-db?directConnection=true', 'ou-lunch')).toEqual({});
+    expect(getDbConnectionOptions('mongodb+srv://user:pass@cluster.mongodb.net/custom-db?retryWrites=true', 'ou-lunch')).toEqual({});
+    expect(getDbConnectionOptions('mongodb://host1:27017,host2:27017/custom-db?replicaSet=rs0', 'ou-lunch')).toEqual({});
+  });
+
+  it('omits dbName when configured dbName is empty', () => {
+    expect(getDbConnectionOptions('mongodb://127.0.0.1:27017/?directConnection=true', '')).toEqual({});
   });
 });
