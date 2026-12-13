@@ -44,7 +44,6 @@ export const updateOpeningHours = async (restaurant: Restaurant): Promise<void> 
         // pick the block whose heading matches this restaurant instead of a
         // positional selector, which would break if the order changes.
         text = await scrapeTextContent(restaurant.url, ['#wrapper-footer>.container>div>div:nth-child(3)']);
-        console.log(text);
       break;
     case Provider.sodexo:
       if (restaurant.campus === CAMPUSES.OULU.LINNANMAA.campus)
